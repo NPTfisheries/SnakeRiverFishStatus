@@ -32,7 +32,7 @@ if(spc == "Chinook") {
   incl_jacks = TRUE
 }
 if(spc == "Steelhead") {
-  start_date = paste0(yr-1, "0701")
+  start_date = paste0(yr - 1, "0701")
   end_date = paste0(yr, "0630")
   incl_jacks = FALSE
 }
