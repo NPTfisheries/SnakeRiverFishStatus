@@ -4,7 +4,7 @@
 #   and save master table to a .csv
 # 
 # Created Date: Unknown
-#   Last Modified: May 26, 2026
+#   Last Modified: October 26, 2026
 #
 # NOTES: due to file size, the Lower Granite trapping database is saved to a .gitignore directory 
 #   i.e., the user needs to download their own local copy from https://idahogov.sharepoint.com/sites/IDFG-InSeasonRunDocuments/Share/Forms/AllItems.aspx?id=%2Fsites%2FIDFG%2DInSeasonRunDocuments%2FShare&viewid=e5351068%2Df225%2D4e53%2Da3ad%2D80582d0743ab
