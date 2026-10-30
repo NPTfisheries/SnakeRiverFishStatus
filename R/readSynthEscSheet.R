@@ -18,7 +18,7 @@ readSynthEscSheet = function(file, sheet) {
   dat$category = unname(sheet_categories[[sheet]])
   
   # Pop_Tot_Esc tab does not contain param column; assign it
-  if (sheet == "Pop_Tot_Esc") dat$param = "N_Total"
+  if (sheet == "Pop_Tot_Esc") dat$param = "N_total"
   
   # coho does not have p_qrf or the expanded-estimate columns; Add missing fields as NA, NOT zero, so that all sheets bind consistently
   missing_output = setdiff(output_cols, names(dat))

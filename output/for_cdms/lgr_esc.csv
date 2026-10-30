@@ -1,0 +1,129 @@
+species,spawn_yr,origin,estimate,lower95ci,upper95ci
+Chinook,2010,Hatchery Clip,100048,90261,110689
+Chinook,2010,Hatchery No-Clip,7154,6028,8264
+Chinook,2010,Natural,27040,24081,30070
+Chinook,2010,Total,134282,120640,147645
+Chinook,2011,Hatchery Clip,96512,90204,101161
+Chinook,2011,Hatchery No-Clip,5194,4679,5696
+Chinook,2011,Natural,25333,23548,26764
+Chinook,2011,Total,127106,119045,132857
+Chinook,2012,Hatchery Clip,58458,52403,64841
+Chinook,2012,Hatchery No-Clip,4576,4002,5159
+Chinook,2012,Natural,21586,19630,23425
+Chinook,2012,Total,84624,76832,93440
+Chinook,2013,Hatchery Clip,45265,42671,47429
+Chinook,2013,Hatchery No-Clip,6383,5833,6996
+Chinook,2013,Natural,19498,18300,20638
+Chinook,2013,Total,71190,67842,74181
+Chinook,2014,Hatchery Clip,69828,63934,75376
+Chinook,2014,Hatchery No-Clip,9506,8625,10502
+Chinook,2014,Natural,28824,26618,31021
+Chinook,2014,Total,108230,100176,115965
+Chinook,2015,Hatchery Clip,99479,92863,105937
+Chinook,2015,Hatchery No-Clip,10436,9306,11574
+Chinook,2015,Natural,23764,21986,25801
+Chinook,2015,Total,133795,125690,141703
+Chinook,2016,Hatchery Clip,58512,55205,62580
+Chinook,2016,Hatchery No-Clip,7942,7404,8489
+Chinook,2016,Natural,17042,16200,18148
+Chinook,2016,Total,83473,79413,88901
+Chinook,2017,Hatchery Clip,34886,31808,37599
+Chinook,2017,Hatchery No-Clip,3564,3200,3921
+Chinook,2017,Natural,5236,4748,5726
+Chinook,2017,Total,43719,40068,47064
+Chinook,2018,Hatchery Clip,29122,26969,31399
+Chinook,2018,Hatchery No-Clip,3617,3255,3967
+Chinook,2018,Natural,6998,6384,7605
+Chinook,2018,Total,39758,36837,42594
+Chinook,2019,Hatchery Clip,20759,18950,22385
+Chinook,2019,Hatchery No-Clip,1945,1711,2166
+Chinook,2019,Natural,4766,4353,5202
+Chinook,2019,Total,27497,25235,29547
+Chinook,2020,Hatchery Clip,17804,14860,21496
+Chinook,2020,Hatchery No-Clip,1445,875,2101
+Chinook,2020,Natural,14596,11433,18242
+Chinook,2020,Total,33763,30383,37891
+Chinook,2021,Hatchery Clip,33883,31639,36082
+Chinook,2021,Hatchery No-Clip,3099,2823,3390
+Chinook,2021,Natural,8582,8000,9241
+Chinook,2021,Total,45574,42643,48141
+Chinook,2022,Hatchery Clip,58527,54156,61842
+Chinook,2022,Hatchery No-Clip,6333,5817,6839
+Chinook,2022,Natural,16939,15735,17977
+Chinook,2022,Total,81801,76475,86517
+Chinook,2023,Hatchery Clip,45611,42034,48490
+Chinook,2023,Hatchery No-Clip,5243,4832,5684
+Chinook,2023,Natural,7985,7413,8579
+Chinook,2023,Total,58888,54655,62304
+Chinook,2024,Hatchery Clip,47854,44875,51977
+Chinook,2024,Hatchery No-Clip,4659,4304,5134
+Chinook,2024,Natural,10140,9543,10987
+Chinook,2024,Total,62620,59185,67642
+Chinook,2025,Hatchery Clip,46867,43604,49791
+Chinook,2025,Hatchery No-Clip,4331,3974,4686
+Chinook,2025,Natural,10192,9464,10845
+Chinook,2025,Total,61440,57493,64959
+Steelhead,2010,Hatchery Clip,262843,247769,282714
+Steelhead,2010,Hatchery No-Clip,35292,32998,37999
+Steelhead,2010,Natural,44672,41944,48324
+Steelhead,2010,Total,342672,324050,368271
+Steelhead,2011,Hatchery Clip,147206,136325,158999
+Steelhead,2011,Hatchery No-Clip,22866,20951,24666
+Steelhead,2011,Natural,45507,42049,48845
+Steelhead,2011,Total,215544,200513,232613
+Steelhead,2012,Hatchery Clip,138294,133115,145874
+Steelhead,2012,Hatchery No-Clip,10896,10093,11722
+Steelhead,2012,Natural,40254,38511,42428
+Steelhead,2012,Total,189339,182329,199033
+Steelhead,2013,Hatchery Clip,85056,78926,91877
+Steelhead,2013,Hatchery No-Clip,10299,9235,11525
+Steelhead,2013,Natural,24938,23014,27042
+Steelhead,2013,Total,120366,111925,129616
+Steelhead,2014,Hatchery Clip,80034,73925,87080
+Steelhead,2014,Hatchery No-Clip,7818,6731,9161
+Steelhead,2014,Natural,27693,24322,31793
+Steelhead,2014,Total,115586,106606,124704
+Steelhead,2015,Hatchery Clip,117478,110862,124714
+Steelhead,2015,Hatchery No-Clip,10416,9403,11503
+Steelhead,2015,Natural,47706,44768,51362
+Steelhead,2015,Total,175612,166668,186628
+Steelhead,2016,Hatchery Clip,100021,92954,106048
+Steelhead,2016,Hatchery No-Clip,6013,5381,6596
+Steelhead,2016,Natural,35164,32677,37324
+Steelhead,2016,Total,141284,131667,149356
+Steelhead,2017,Hatchery Clip,80210,75546,84394
+Steelhead,2017,Hatchery No-Clip,8057,7387,8676
+Steelhead,2017,Natural,15379,14451,16311
+Steelhead,2017,Total,103692,97680,108684
+Steelhead,2018,Hatchery Clip,57004,53425,60566
+Steelhead,2018,Hatchery No-Clip,2603,2336,2865
+Steelhead,2018,Natural,10123,9389,10809
+Steelhead,2018,Total,69745,65487,73972
+Steelhead,2019,Hatchery Clip,40779,38425,42922
+Steelhead,2019,Hatchery No-Clip,3860,3346,4451
+Steelhead,2019,Natural,8686,7970,9507
+Steelhead,2019,Total,53372,50617,56051
+Steelhead,2020,Hatchery Clip,22562,20607,24250
+Steelhead,2020,Hatchery No-Clip,2199,1915,2491
+Steelhead,2020,Natural,9418,8668,10187
+Steelhead,2020,Total,34188,31374,36513
+Steelhead,2021,Hatchery Clip,40334,37913,42687
+Steelhead,2021,Hatchery No-Clip,5449,4901,5982
+Steelhead,2021,Natural,15596,14629,16521
+Steelhead,2021,Total,61400,58083,64692
+Steelhead,2022,Hatchery Clip,32662,30957,34889
+Steelhead,2022,Hatchery No-Clip,2129,1894,2394
+Steelhead,2022,Natural,9727,9059,10436
+Steelhead,2022,Total,44496,42199,47234
+Steelhead,2023,Hatchery Clip,55788,52113,59228
+Steelhead,2023,Hatchery No-Clip,5058,4563,5483
+Steelhead,2023,Natural,13309,12416,14188
+Steelhead,2023,Total,74193,69393,78507
+Steelhead,2024,Hatchery Clip,48796,44953,51988
+Steelhead,2024,Hatchery No-Clip,3973,3574,4374
+Steelhead,2024,Natural,14908,13891,15944
+Steelhead,2024,Total,67697,62594,71825
+Steelhead,2025,Hatchery Clip,75680,70239,81236
+Steelhead,2025,Hatchery No-Clip,10042,9072,11005
+Steelhead,2025,Natural,21117,19609,22667
+Steelhead,2025,Total,106852,99817,114706

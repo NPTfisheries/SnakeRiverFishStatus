@@ -1,13 +1,13 @@
 # COMPILE SNAKERIVERFISHSTATUS RESULTS FOR PUSH TO CDMS
 #
 # Author(s): Mike Ackerman
-# Purpose: Compile various SnakeRiverFishStatus outputs in a format to upload to CMDS
+# Purpose: Compile various SnakeRiverFishStatus outputs in a format to upload to CDMS
 #   and eventually to data dashboards
-# 
-# Created Date: October 30, 2026
-#   Last Modified: July 22, 2026
 #
-# Notes: 
+# Created Date: October 30, 2026
+#   Last Modified: October 30, 2026
+#
+# Notes:
 
 # clear environment
 rm(list = ls())
@@ -17,8 +17,8 @@ library(here)
 library(tidyverse)
 library(readxl)
 
-# -------------------------------
-# POPULATION ESCAPEMENT ESTIMATES
+# ------------------------
+# IDENTIFY SYNTHESIS FILES
 synth_files = list.files(
   path       = here("output", "syntheses"),
   pattern    = "^LGR_(Chinook|Coho|Steelhead)_all_summaries_.*\\.xlsx$",
@@ -27,10 +27,12 @@ synth_files = list.files(
 
 # expect only one file per species in path
 synth_species = str_match(basename(synth_files), "^LGR_(Chinook|Coho|Steelhead)_")[, 2]
-
 if (length(synth_files) != 3L || anyDuplicated(synth_species) > 0L || !setequal(synth_species, c("Chinook", "Coho", "Steelhead"))) {
   stop("Expected exactly one Chinook, one Coho, and one Steelhead summaries file in directory.")
 }
+
+# --------------------------------------
+# DEFINE POPULATION ESCAPEMENT VARIABLES
 
 # define escapement category for each sheet name
 sheet_categories = c(
@@ -54,26 +56,74 @@ output_cols = c(
   "median_exp", "lower95ci_exp", "upper95ci_exp", "notes"
 )
 
-# source function to read synthesis files and its pop escapement sheets
-source(here("R", "readSynthEscSheet.R"))
+# -----------------
+# SOURCE FUNCTIONS
 source(here("R", "readSynthFile.R"))
+source(here("R", "readSynthLgrSheet.R"))
+source(here("R", "readSynthEscSheet.R"))
 
-# combine and write one CDMS-ready .csv
-pop_esc_df = map_dfr(synth_files, readSynthFile) |>
-  # do some rounding
+# -------------------------------
+# POPULATION ESCAPEMENT ESTIMATES
+
+# combine population-level escapement estimates
+pop_esc_df = map_dfr(
+  synth_files,
+  ~ readSynthFile(.x, type = "pop")
+) |>
+  # do some rounding and add run designation
   mutate(
     across(all_of(estimate_cols), ~ round(.x, digits = 0)),
-    p_qrf = round(p_qrf, digits = 3)
+    p_qrf = round(p_qrf, digits = 3),
+    run = case_when(
+      species == "Chinook"   ~ "Spring-Summer",
+      species == "Steelhead" ~ "Summer",
+      species == "Coho"      ~ "Unknown"
+    ),
+    .after = species
   ) |>
   # and some sorting
   arrange(
-    species, mpg, popid, spawn_yr, factor(category, levels = c("Total", "Sex", "Age", "Size")), param
+    species, mpg, popid, spawn_yr,
+    factor(category, levels = c("Total", "Sex", "Age", "Size")),
+    param
   )
 
 # write to file
 write_csv(
   pop_esc_df,
-  file = here("output", "for_cdms", "iptds_pop_esc.csv")
+  file = here("output", "for_cdms", "iptds_pop_esc.csv"),
+  na = ""
 )
+
+# ------------------------
+# LGR ESCAPEMENT ESTIMATES
+
+# combine LGR-level escapement estimates from all three files
+lgr_esc_all = map_dfr(synth_files, ~ readSynthFile(.x, type = "lgr"))
+
+# exclude coho for now, round estimates in the reader and sort records
+lgr_esc_df = lgr_esc_all |>
+  filter(species != "Coho") |>
+  arrange(species, spawn_yr, origin)
+
+# write to file
+write_csv(
+  lgr_esc_df,
+  file = here("output", "for_cdms", "lgr_esc.csv"),
+  na = ""
+)
+
+# -------------
+# QC SUMMARIES
+
+# population escapement records by species and category
+pop_esc_df |>
+  count(species, category, name = "n_records") |>
+  print()
+
+# LGR escapement records by species and origin
+lgr_esc_df |>
+  count(species, origin, name = "n_records") |>
+  print()
 
 ### END SCRIPT
