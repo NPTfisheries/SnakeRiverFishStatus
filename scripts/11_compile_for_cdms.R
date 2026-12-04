@@ -86,6 +86,10 @@ pop_esc_df = map_dfr(
     species, mpg, popid, spawn_yr,
     factor(category, levels = c("Total", "Sex", "Age", "Size")),
     param
+  ) |>
+  # remove Tucannon and multiple population estimates
+  filter(
+    !str_detect(popid, "/|SNTUC")
   )
 
 # write to file
@@ -103,6 +107,13 @@ lgr_esc_all = map_dfr(synth_files, ~ readSynthFile(.x, type = "lgr"))
 
 # exclude coho for now, round estimates in the reader and sort records
 lgr_esc_df = lgr_esc_all |>
+  mutate(run = case_when(
+    species == "Chinook"   ~ "Spring-Summer",
+    species == "Steelhead" ~ "Summer",
+    species == "Coho"      ~ "Unknown",
+  ),
+  .after = species
+  ) |>
   filter(species != "Coho") |>
   arrange(species, spawn_yr, origin)
 
@@ -113,7 +124,7 @@ write_csv(
   na = ""
 )
 
-# -------------
+# ------------
 # QC SUMMARIES
 
 # population escapement records by species and category
@@ -125,5 +136,8 @@ pop_esc_df |>
 lgr_esc_df |>
   count(species, origin, name = "n_records") |>
   print()
+
+# -----------------
+# COMPILE LOCATIONS
 
 ### END SCRIPT
