@@ -17,8 +17,8 @@ library(magrittr)
 library(janitor)
 
 # set species and yr
-spc = "Chinook"
-yr = 2025
+spc = "Steelhead"
+yr = 2024
 
 # load tag summaries from PITcleanr and used in the DABOM model
 load(paste0("output/dabom_results/lgr_dabom_", spc, "_SY", yr, ".rda"))

@@ -17,7 +17,7 @@ library(readxl)
 library(writexl)
 
 # set species
-spc = "Steelhead"
+spc = "Coho"
 
 # stadem estimates
 stadem_synth = list.files(path = paste0("output/stadem_results/escapement_summaries/"),
@@ -57,70 +57,50 @@ dabom_synth = list.files(path = paste0("output/abundance_results/summaries/"),
   ))
 
 # compile tag life history data
-if(spc == "Chinook"){
-  tag_df = list.files(path = paste0("output/life_history/"),
-                      pattern = "\\.xlsx$",
-                      full.names = T) %>%
-    .[grepl(spc, .)] %>%
-    map_dfr(~ read_xlsx(.x, sheet = "tag_lh")) %>%
-    select(species,
-           spawn_yr = spawn_year,
-           popid,
-           tag_code,
-           GenSex,
-           total_age) %>%
-    filter(!is.na(popid)) %>%
-    group_by(species,
-             spawn_yr,
-             popid) %>%
-    summarize(n_tags = n_distinct(tag_code),
-              n_sexed = sum(GenSex %in% c("F", "M")),
-              n_aged = sum(!is.na(total_age) & is.numeric(total_age)),
-              .groups = "drop")
+tag_lh = list.files(path = "output/life_history/",
+                    pattern = "\\.xlsx$",
+                    full.names = T) %>%
+  .[grepl(spc, .)] %>%
+  map_dfr(~ read_xlsx(.x, sheet = "tag_lh")) %>%
+  rename(spawn_yr = spawn_year) %>%
+  filter(!is.na(popid))
+
+# use phenotypic sex for coho
+if(spc == "Coho") {
+  tag_lh = tag_lh %>%
+    mutate(GenSex = LGDSex)
 }
-if(spc == "Steelhead"){
-  tag_df = list.files(path = paste0("output/life_history/"),
-                      pattern = "\\.xlsx$",
-                      full.names = T) %>%
-    .[grepl(spc, .)] %>%
-    map_dfr(~ read_xlsx(.x, sheet = "tag_lh")) %>%
-    select(species,
-           spawn_yr = spawn_year,
-           popid,
-           tag_code,
-           GenSex,
-           total_age,
-           a_or_b) %>%
-    filter(!is.na(popid)) %>%
-    group_by(species,
-             spawn_yr,
-             popid) %>%
-    summarize(n_tags = n_distinct(tag_code),
-              n_sexed = sum(GenSex %in% c("F", "M")),
-              n_aged = sum(!is.na(total_age) & is.numeric(total_age)),
-              n_measured = sum(a_or_b %in% c("fl_a", "fl_b")),
-              .groups = "drop")  
-}
-if(spc == "Coho"){
-  tag_df = list.files(path = paste0("output/life_history/"),
-                      pattern = "\\.xlsx$",
-                      full.names = T) %>%
-    .[grepl(spc, .)] %>%
-    map_dfr(~ read_xlsx(.x, sheet = "tag_lh")) %>%
-    select(species,
-           spawn_yr = spawn_year,
-           popid,
-           tag_code,
-           LGDSex,
-           total_age) %>%           # note Lower Granite Dam phenotypic sex, not GenSex
-    filter(!is.na(popid)) %>%
-    group_by(species,
-             spawn_yr,
-             popid) %>%
-    summarize(n_tags = n_distinct(tag_code),
-              n_sexed = sum(LGDSex %in% c("F", "M")),
-              n_aged = sum(!is.na(total_age) & is.numeric(total_age)),
-              .groups = "drop")
+
+# assign tags to individual and combined populations
+tag_lh_pop = dabom_synth %>%
+  filter(param == "N",
+         !is.na(popid)) %>%
+  distinct(species, spawn_yr, popid) %>%
+  inner_join(tag_lh %>%
+               rename(tag_popid = popid),
+             by = c("species", "spawn_yr"),
+             relationship = "many-to-many") %>%
+  filter(map2_lgl(str_split(tag_popid, "/"),
+                  str_split(popid, "/"),
+                  ~ all(.x %in% .y)))
+
+# summarize life history sample sizes
+tag_df = tag_lh_pop %>%
+  group_by(species, spawn_yr, popid) %>%
+  summarize(n_tags = n_distinct(tag_code),
+            n_sexed = n_distinct(tag_code[GenSex %in% c("F", "M")]),
+            n_aged = n_distinct(tag_code[!is.na(total_age)]),
+            .groups = "drop")
+
+# summarize measured fish for steelhead
+if(spc == "Steelhead") {
+  tag_df = tag_df %>%
+    left_join(tag_lh_pop %>%
+                group_by(species, spawn_yr, popid) %>%
+                summarize(n_measured = n_distinct(
+                  tag_code[a_or_b %in% c("fl_a", "fl_b")]),
+                  .groups = "drop"),
+              by = c("species", "spawn_yr", "popid"))
 }
 
 # load summary of proportion of habitat monitored by each iptds 
@@ -169,32 +149,6 @@ N_synth = dabom_synth %>%
 if (spc %in% c("Chinook", "Steelhead")) {
   N_synth = habitatExpansion(N_synth, spc_avail_hab)
 }
-
-# PREVIOUS METHOD
-# if (spc %in% c("Chinook", "Steelhead")) {
-#   N_synth = N_synth %>%
-#     # summarize the proportion of habitat monitored by sites in pop_sites
-#     rowwise() %>%
-#     mutate(
-#       # split pop_sites and check if all sites are present in spc_avail_hab
-#       p_qrf_hab = if (all(str_split(pop_sites, ", ", simplify = TRUE) %in% spc_avail_hab$site_code)) {
-#         sum(
-#           spc_avail_hab %>%
-#             filter(site_code %in% str_split(pop_sites, ", ", simplify = TRUE)) %>%
-#             pull(p_qrf_hab),
-#           na.rm = TRUE
-#         )
-#       } else {
-#         NA_real_  # returns NA if any site is missing
-#       }
-#     ) %>%
-#     ungroup() %>%
-#     # expand median and 95% CIs according to habitat monitored by sites in population
-#     mutate(median_hab_exp = median / p_qrf_hab,
-#            lower95ci_hab_exp = lower95ci / p_qrf_hab,
-#            upper95ci_hab_exp = upper95ci / p_qrf_hab) %>%
-#     select(-notes, everything(), notes)
-# }
 
 # population sex abundance
 sex_N_synth = dabom_synth %>%
