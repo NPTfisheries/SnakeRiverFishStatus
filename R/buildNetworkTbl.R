@@ -8,7 +8,7 @@
 # Notes:
 
 buildNetworkTbl <- function(parent_child = NULL, 
-                             node_attributes = NULL) {
+                            node_attributes = NULL) {
   
   requireNamespace("tidygraph", quietly = TRUE)
   
