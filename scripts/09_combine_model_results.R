@@ -23,7 +23,7 @@ library(readxl)
 
 # set species and year
 spc = "Steelhead"
-yr = 2024
+yr  = 2025
 
 # load configuration files
 if (yr <  2024) { load("data/configuration_files/site_config_LGR_20240927.rda") }
@@ -58,7 +58,7 @@ node_pops = node_branches %>%
 if(spc == "Coho"){
   node_pops = node_branches %>%
     mutate(site_code = str_remove(node, "_U|_D")) %>%
-    left_join(read_xlsx("data/coho_populations/coho_populations.xlsx"),
+    left_join(read_xlsx("data/coho/coho_populations.xlsx"),
               by = "site_code") %>%
     rename_with(~str_remove(., spc_prefix)) %>%
     select(-esu_dps) %>%
@@ -343,37 +343,88 @@ if(spc == "Steelhead") {
            p)
 }
 
-# combine population abundance, sex, age, and size posteriors
+#-----------------------------------------------
+# combine escapement and life history posteriors
+set.seed(123) # ensure reproducibility of posterior pairing
+
+# randomly pair posterior draws while maintaining balanced representation of life history draws
+pair_draws = function(ids, n) {
+  
+  ids = sort(unique(ids))
+  ids = ids[sample.int(length(ids))]
+  
+  draws = rep(ids, length.out = n)
+  draws[sample.int(n)]
+}
+
+# create a unique identifier for each escapement draw and randomly pair draws from the life history models
+draw_key = pop_escp_post %>%
+  distinct(chain, iter) %>%
+  arrange(chain, iter) %>%
+  mutate(draw_id = row_number()) %>%
+  group_by(chain) %>%
+  mutate(
+    sex_iter = pair_draws(sex_post$iter, n()),
+    age_iter = pair_draws(age_post$iter, n())
+  ) %>%
+  ungroup()
+
+# pair size posterior draws for steelhead
+if(spc == "Steelhead") {
+  draw_key %<>%
+    group_by(chain) %>%
+    mutate(size_iter = pair_draws(size_post$iter, n())) %>%
+    ungroup()
+}
+
+# combine population abundance, sex, and age posteriors
 combined_post = pop_escp_post %>%
-  group_by(popid, iter, origin) %>%
-  summarise(N = mean(abund)) %>%
-  left_join(sex_post,
-            by = c("popid", "iter")) %>%
-  select(-pop_num) %>%
-  rename(p_fem = p) %>%
+  ungroup() %>%
+  rename(N = abund) %>%
+  left_join(draw_key,
+            by = c("chain", "iter"),
+            relationship = "many-to-one") %>%
+  left_join(sex_post %>%
+              ungroup() %>%
+              select(popid, iter, p_fem = p),
+            by = c("popid", "sex_iter" = "iter"),
+            relationship = "many-to-one") %>%
   mutate(p_male = 1 - p_fem) %>%
   left_join(age_post %>%
+              ungroup() %>%
+              select(popid, iter, age, p) %>%
               pivot_wider(names_from = age,
                           names_prefix = "p_",
                           values_from = p),
-            by = c("popid", "iter")) %>%
-  select(-pop_num)
+            by = c("popid", "age_iter" = "iter"),
+            relationship = "many-to-one")
 
+# incorporate size proportions for steelhead
 if(spc == "Steelhead") {
   combined_post %<>%
-    left_join(size_post,
-              by = c("popid", "iter")) %>%
-    rename(p_a = p) %>%
+    left_join(size_post %>%
+                ungroup() %>%
+                select(popid, iter, p_a = p),
+              by = c("popid", "size_iter" = "iter"),
+              relationship = "many-to-one") %>%
     mutate(p_b = 1 - p_a)
 }
-  
-combined_post %<>%  
-  mutate(across(starts_with("p_"), ~ . * N, .names = "N_{gsub('p_', '', .col)}")) %>%
-  pivot_longer(cols = starts_with("p_") | starts_with("N_") | N,
+
+# confirm no escapement posterior draws were lost or duplicated
+stopifnot(nrow(combined_post) == nrow(pop_escp_post))
+
+# calculate abundance by sex, age, and size class
+combined_post %<>%
+  mutate(across(starts_with("p_"),
+                ~ . * N,
+                .names = "N_{gsub('p_', '', .col)}")) %>%
+  pivot_longer(cols = starts_with("p_") |
+                 starts_with("N_") | N,
                names_to = "param",
                values_to = "value") %>%
   mutate(species = spc,
-         spawn_yr = yr) %>%
+         spawn_yr = yr,
+         iter = draw_id) %>%
   select(species,
          spawn_yr,
          popid,
@@ -381,6 +432,46 @@ combined_post %<>%
          iter,
          param,
          value)
+
+# OLD METHOD: Combined abundance chains before pairing w/ life-history posteriors which was inappropriate
+# combine population abundance, sex, age, and size posteriors
+# combined_post = pop_escp_post %>%
+#   group_by(popid, iter, origin) %>%
+#   summarise(N = mean(abund)) %>%
+#   left_join(sex_post,
+#             by = c("popid", "iter")) %>%
+#   select(-pop_num) %>%
+#   rename(p_fem = p) %>%
+#   mutate(p_male = 1 - p_fem) %>%
+#   left_join(age_post %>%
+#               pivot_wider(names_from = age,
+#                           names_prefix = "p_",
+#                           values_from = p),
+#             by = c("popid", "iter")) %>%
+#   select(-pop_num)
+# 
+# if(spc == "Steelhead") {
+#   combined_post %<>%
+#     left_join(size_post,
+#               by = c("popid", "iter")) %>%
+#     rename(p_a = p) %>%
+#     mutate(p_b = 1 - p_a)
+# }
+#   
+# combined_post %<>%  
+#   mutate(across(starts_with("p_"), ~ . * N, .names = "N_{gsub('p_', '', .col)}")) %>%
+#   pivot_longer(cols = starts_with("p_") | starts_with("N_") | N,
+#                names_to = "param",
+#                values_to = "value") %>%
+#   mutate(species = spc,
+#          spawn_yr = yr) %>%
+#   select(species,
+#          spawn_yr,
+#          popid,
+#          origin,
+#          iter,
+#          param,
+#          value)
 
 source("R/normalizeAges.R")
 
@@ -403,6 +494,7 @@ combined_summ = combined_post %>%
   group_by(species, spawn_yr, popid, origin) %>%
   normalizeAges() %>%
   ungroup() %>%
+  #select(-N) %>%
   # filter for sites in operation and those that should be used for population abundances
   left_join(
     pop_sites_yr %>%

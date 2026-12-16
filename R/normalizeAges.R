@@ -9,25 +9,37 @@
 # Notes: 
 normalizeAges <- function(df) {
   df %>%
-    # simple normalization for p_age
+    # normalize age proportions to sum to 1
     mutate(
-      mean = ifelse(startsWith(param, "p_age"),
-                    mean / sum(mean[startsWith(param, "p_age")], na.rm = TRUE),
-                    mean),
-      median = ifelse(startsWith(param, "p_age"),
-                      median / sum(median[startsWith(param, "p_age")], na.rm = TRUE),
-                      median)
+      mean = if_else(
+        startsWith(param, "p_age"),
+        mean / sum(mean[startsWith(param, "p_age")], na.rm = TRUE),
+        mean
+      ),
+      median = if_else(
+        startsWith(param, "p_age"),
+        median / sum(median[startsWith(param, "p_age")], na.rm = TRUE),
+        median
+      )
     ) %>%
-    # join N value where param == "N" to all rows
-    mutate(N = ifelse(param == "N", mean, NA)) %>%
-    fill(N, .direction = "down") %>%
-    # now calculate N_age values by multiplying p_age values by N and replace N_age values
+    # extract total abundance point estimates
     mutate(
-      mean = ifelse(startsWith(param, "N_age"),
-                    mean / sum(mean[startsWith(param, "N_age")], na.rm = TRUE) * N,  # Multiply p_age mean by N for each N_age row
-                    mean),
-      median = ifelse(startsWith(param, "N_age"),
-                      median / sum(median[startsWith(param, "N_age")], na.rm = TRUE) * N,  # Multiply p_age median by N for each N_age row
-                      median)
-    )
+      N_mean = mean[param == "N"],
+      N_median = median[param == "N"]
+    ) %>%
+    # normalize age-specific abundances to total abundance
+    mutate(
+      mean = if_else(
+        startsWith(param, "N_age"),
+        mean / sum(mean[startsWith(param, "N_age")], na.rm = TRUE) * N_mean,
+        mean
+      ),
+      median = if_else(
+        startsWith(param, "N_age"),
+        median / sum(median[startsWith(param, "N_age")], na.rm = TRUE) * N_median,
+        median
+      )
+    ) %>%
+    # remove intermediate variables
+    select(-N_mean, -N_median)
 } # End normalizeAges()
