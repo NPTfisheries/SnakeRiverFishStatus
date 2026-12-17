@@ -4,9 +4,9 @@
 #   escapements (DABOM), plus escapements parsed by sex, age, etc.
 # 
 # Created Date: February 23, 2024
-#   Last Modified: July 22, 2026
+#   Last Modified: December 16, 2026
 #
-# Notes: 
+# Notes: Explore Monte Carlo propagation in habitatExpansion() at a later date
 
 # clear environment
 rm(list = ls())
